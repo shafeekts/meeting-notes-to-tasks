@@ -24,6 +24,7 @@ replace(
 writeFileSync(new URL("index.html", out), html);
 copyFileSync(new URL("public/app.css", root), new URL("app.css", out));
 copyFileSync(new URL("public/app.js", root), new URL("app.js", out));
+copyFileSync(new URL("public/background.jpg", root), new URL("background.jpg", out));
 copyFileSync(new URL("demo-src/demo-api.js", root), new URL("demo-api.js", out));
 copyFileSync(new URL("samples/weekly-sync-2026-11-24.vtt", root), new URL("sample-transcript.vtt", out));
 console.log("Demo built in ./demo");
