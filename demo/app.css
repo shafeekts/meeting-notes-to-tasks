@@ -283,6 +283,8 @@ td > span + .flag { margin-left: var(--s1); }
   .tasks.editable td:nth-child(2) { width: 24%; }
   .tasks.editable td:nth-child(3) { width: 160px; }
   .tasks.editable td:nth-child(4) { width: 128px; }
+  .tasks.editable td:nth-child(4) select { min-width: 112px; }
+  .tasks.editable td:nth-child(5) { white-space: nowrap; }
   .tasks .flag { display: block; width: max-content; }
   td > span + .flag { margin-left: 0; }
 }
