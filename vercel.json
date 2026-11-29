@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "builds": [{ "src": "demo/**", "use": "@vercel/static" }],
+  "routes": [
+    { "src": "/", "dest": "/demo/index.html" },
+    { "src": "/(.*)", "dest": "/demo/$1" }
+  ]
+}
