@@ -1,5 +1,7 @@
 # Meeting notes to tasks
 
+**Live demo (runs in your browser only, with a stand-in for Claude and a pretend Planner):** https://shafeekts.github.io/meeting-notes-to-tasks/demo/
+
 A small, mobile-first web app for one signed-in user. Upload a meeting transcript (.txt, .vtt or .docx, up to 5 MB). Claude finds the action items, you review and edit them, and the app creates one Microsoft Planner task per approved item in the plan and bucket you choose.
 
 ## Run it
