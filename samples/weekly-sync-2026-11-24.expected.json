@@ -1,0 +1,22 @@
+{
+  "meeting_date": "2026-11-24",
+  "note": "Meeting date is Tuesday 24 Nov 2026. 'match' words identify each item in Claude's output. 'optional' items are acceptable either way. Owners/dates of null mean the transcript gives none, so the app must return null.",
+  "action_items": [
+    { "match": ["safari", "checkout"], "owner": "Tom", "due_date": "2026-11-26" },
+    { "match": ["marcus"], "owner": "Tom", "due_date": "2026-11-25" },
+    { "match": ["staging"], "owner": "Tom", "due_date": null },
+    { "match": ["contract", "legal"], "owner": "Priya", "due_date": "2026-11-27" },
+    { "match": ["launch email", "draft"], "owner": "Lena", "due_date": "2026-12-03" },
+    { "match": ["competitor"], "owner": "Lena", "due_date": "2026-11-30" },
+    { "match": ["pricing tier"], "owner": null, "due_date": "2026-11-30" },
+    { "match": ["scorecard"], "owner": "Sam", "due_date": null },
+    { "match": ["onboarding"], "owner": null, "due_date": null },
+    { "match": ["offsite"], "owner": "Priya", "due_date": "2026-12-15" },
+    { "match": ["accountant"], "owner": "Sam", "due_date": null },
+    { "match": ["survey"], "owner": "Priya", "due_date": "2026-12-02" },
+    { "match": ["cookie"], "owner": "Sam", "due_date": null },
+    { "match": ["press kit"], "owner": "Lena", "due_date": "2026-12-02" },
+    { "match": ["review", "launch email"], "owner": "Sam", "due_date": null, "optional": true }
+  ],
+  "must_not_appear": ["invoice", "tiktok", "status page", "login timeout", "express", "shipping rate"]
+}

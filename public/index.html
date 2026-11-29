@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Meeting notes to tasks</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar" id="bar" hidden>
+    <span class="brand">Meeting notes to tasks</span>
+    <nav aria-label="Main">
+      <a href="#upload" data-nav="upload">New meeting</a>
+      <a href="#history" data-nav="history">Task history</a>
+      <button type="button" class="link" id="signout">Sign out</button>
+    </nav>
+  </header>
+
+  <main id="main">
+    <ol class="steps" id="steps" aria-label="Progress" hidden>
+      <li data-step="upload"><span class="num">1</span> Upload</li>
+      <li data-step="review"><span class="num">2</span> Review</li>
+      <li data-step="send"><span class="num">3</span> Send to Planner</li>
+    </ol>
+
+    <!-- Screen 1: sign in -->
+    <section id="screen-signin" class="screen" hidden aria-labelledby="h-signin">
+      <h1 id="h-signin" tabindex="-1">Turn meeting transcripts into Planner tasks</h1>
+      <p class="lede">Upload a transcript, check the action items Claude finds, and send them to a plan you choose. Nothing is sent until you approve it.</p>
+      <div class="msg" id="signin-error" role="alert" hidden></div>
+      <a class="btn primary" href="/auth/signin">Sign in with Microsoft</a>
+      <p class="hint">Use your work account. Signing in also lets this app create tasks in your Planner plans.</p>
+    </section>
+
+    <!-- Screen 2: upload -->
+    <section id="screen-upload" class="screen" hidden aria-labelledby="h-upload">
+      <h1 id="h-upload" tabindex="-1">Upload a transcript</h1>
+      <form id="upload-form" novalidate>
+        <div class="field">
+          <label for="file">Transcript file</label>
+          <input id="file" name="file" type="file" accept=".txt,.vtt,.docx,text/plain,text/vtt,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required aria-describedby="file-hint">
+          <p class="hint" id="file-hint">A .txt, .vtt or .docx file up to 5 MB. The transcript is read once and not stored.</p>
+        </div>
+        <div class="field">
+          <label for="title">Meeting title <span class="opt">(optional)</span></label>
+          <input id="title" name="title" type="text" maxlength="200" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="meeting-date">Meeting date</label>
+          <input id="meeting-date" name="meeting_date" type="date" aria-describedby="date-hint">
+          <p class="hint" id="date-hint">Used to turn phrases like “by Friday” into dates. Clear it if you don’t know the date.</p>
+        </div>
+        <div class="msg" id="upload-error" role="alert" hidden></div>
+        <button class="btn primary" type="submit" id="upload-btn">Find action items</button>
+        <p class="status" id="upload-status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <!-- Screen 3: review -->
+    <section id="screen-review" class="screen" hidden aria-labelledby="h-review">
+      <h1 id="h-review" tabindex="-1">Review action items</h1>
+      <p class="meta" id="review-meta"></p>
+      <h2>Summary</h2>
+      <p id="review-summary" class="summary"></p>
+      <h2 id="h-items">Action items <span class="count" id="review-count"></span></h2>
+      <p class="hint">Check each task. Add an owner’s work email to assign it in Planner; without one, the task stays unassigned.</p>
+      <p class="msg info" id="review-flags" hidden></p>
+      <div class="table-wrap">
+        <table class="tasks editable" aria-labelledby="h-items">
+          <thead>
+            <tr><th scope="col">Task</th><th scope="col">Owner</th><th scope="col">Deadline</th><th scope="col">Priority</th><th scope="col">Status</th><th scope="col"><span class="sr">Actions</span></th></tr>
+          </thead>
+          <tbody id="review-rows"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="review-empty" hidden>No action items left. Upload another transcript, or add a task.</p>
+      <div class="row-actions">
+        <button type="button" class="btn" id="add-row">Add a task</button>
+      </div>
+      <div class="msg" id="review-error" role="alert" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn primary" id="to-send">Send to Planner</button>
+      </div>
+    </section>
+
+    <!-- Screen 4: send to Planner -->
+    <section id="screen-send" class="screen" hidden aria-labelledby="h-send">
+      <h1 id="h-send" tabindex="-1">Send to Planner</h1>
+      <div id="send-form-wrap">
+        <div class="field">
+          <label for="plan">Plan</label>
+          <select id="plan" aria-describedby="plan-hint"><option value="">Loading plans…</option></select>
+          <p class="hint" id="plan-hint">Plans you’re a member of.</p>
+        </div>
+        <div class="field">
+          <label for="bucket">Bucket</label>
+          <select id="bucket" disabled><option value="">Choose a plan first</option></select>
+        </div>
+        <div class="msg warn" id="send-warnings" hidden>
+          <p>Some tasks will be unassigned in Planner:</p>
+          <ul id="send-warning-list"></ul>
+          <p>To assign them, go back and type each owner’s work email.</p>
+        </div>
+        <p class="confirm-line" id="send-summary" aria-live="polite"></p>
+        <div class="msg" id="send-error" role="alert" hidden></div>
+        <div class="actions">
+          <button type="button" class="btn" id="back-review">Back to review</button>
+          <button type="button" class="btn primary" id="send-btn" disabled>Send tasks</button>
+        </div>
+      </div>
+      <div id="send-done" class="done" hidden>
+        <svg class="tick" viewBox="0 0 52 52" aria-hidden="true" focusable="false">
+          <circle cx="26" cy="26" r="24" fill="none"/>
+          <path fill="none" d="M15 27 l7 7 l15 -16"/>
+        </svg>
+        <p class="done-count" id="done-count" role="status"></p>
+        <div class="msg warn" id="done-warnings" hidden><ul id="done-warning-list"></ul></div>
+        <div class="msg" id="done-failed" role="alert" hidden><ul id="done-failed-list"></ul></div>
+        <div class="actions">
+          <a class="btn" href="#history">View task history</a>
+          <a class="btn primary" href="#upload">Upload another transcript</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen 5: task history -->
+    <section id="screen-history" class="screen" hidden aria-labelledby="h-history">
+      <h1 id="h-history" tabindex="-1">Task history</h1>
+      <div class="toolbar">
+        <p class="meta" id="history-totals" aria-live="polite"></p>
+        <button type="button" class="btn" id="sync-btn">Refresh status from Planner</button>
+      </div>
+      <div class="msg" id="history-error" role="alert" hidden></div>
+      <p class="status" id="history-status" role="status" aria-live="polite"></p>
+      <div id="history-list"></div>
+      <p class="empty" id="history-empty" hidden>No meetings yet. <a href="#upload">Upload your first transcript.</a></p>
+    </section>
+  </main>
+
+  <template id="tpl-review-row">
+    <tr>
+      <td data-label="Task">
+        <label class="sr" data-for="task">Task</label>
+        <textarea data-k="task" rows="2" maxlength="255"></textarea>
+        <details class="quote"><summary>Show quote</summary><blockquote data-k="quote"></blockquote></details>
+      </td>
+      <td data-label="Owner">
+        <label class="sr" data-for="owner">Owner</label>
+        <input data-k="owner" type="text" maxlength="120" placeholder="Unassigned" autocomplete="off">
+        <label class="sr" data-for="email">Owner’s work email</label>
+        <input data-k="email" type="email" maxlength="254" placeholder="Work email to assign" autocomplete="off" inputmode="email">
+        <span class="flag" data-flag="owner">Unassigned</span>
+      </td>
+      <td data-label="Deadline">
+        <label class="sr" data-for="due">Deadline</label>
+        <input data-k="due" type="date">
+        <span class="flag" data-flag="due">No date</span>
+      </td>
+      <td data-label="Priority">
+        <label class="sr" data-for="priority">Priority</label>
+        <select data-k="priority">
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </td>
+      <td data-label="Status"><span data-k="status">Not sent</span></td>
+      <td class="cell-actions"><button type="button" class="btn small" data-k="delete">Delete</button></td>
+    </tr>
+  </template>
+</body>
+</html>
